@@ -1,0 +1,27 @@
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import Spinner from '../components/common/Spinner';
+
+export default function ProtectedRoute({ children, allowedRoles = [] }) {
+  const { isAuthenticated, user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <Spinner size="lg" label="Verifying your session..." />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
+    const fallbackPath = user?.role === 'admin' ? '/admin/dashboard' : '/intern/dashboard';
+    return <Navigate to={fallbackPath} replace />;
+  }
+
+  return children;
+}
